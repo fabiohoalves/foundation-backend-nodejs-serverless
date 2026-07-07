@@ -1,0 +1,51 @@
+org: fabiohoalves
+app: foundation
+frameworkVersion: '3'
+service: user
+
+provider:
+  name: aws
+  region: ${opt:region, 'us-east-1'}
+  runtime: nodejs18.x
+  timeout: 30
+  memorySize: 512
+  versionFunctions: false
+  stage: ${opt:stage, "local"}
+
+  environment:
+    DYNAMODB_TABLE: ${self:service}-${opt:stage, self:provider.stage}
+    STAGE: ${self:provider.stage}
+    cognitoUserPoolAuthorizerId: ${cf:infra-${self:provider.stage}.cognitoUserPoolAuthorizerId}
+  apiGateway:
+    restApiId: ${cf:infra-${self:provider.stage}.apiGatewayRestApiId}
+    restApiRootResourceId: ${cf:infra-${self:provider.stage}.apiGatewayRestApiRootResourceId}
+
+plugins:
+  - serverless-plugin-typescript
+  - serverless-dynamodb
+  - serverless-offline
+  - serverless-iam-roles-per-function
+
+package:
+  individually: true
+
+functions:
+  - "${file(src/modules/user/resources/user-functions.yml)}"
+
+resources:
+  - "${file(src/modules/user/resources/user-resources.yml)}"
+	
+custom:
+  serverless-dynamodb:
+  # If you only want to use DynamoDB Local in some stages, declare them here
+    stages:
+      - local
+    start:
+     # docker: true
+      port: 8000
+      inMemory: true
+      migrate: true
+      seed: true
+      convertEmptyValues: true
+    # Uncomment only if you already have a DynamoDB running locally
+      noStart: true

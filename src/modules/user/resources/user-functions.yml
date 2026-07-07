@@ -1,0 +1,16 @@
+add-user:
+  handler: src/modules/user/user-handler.UserAddHandler
+  events:
+    - http:
+        path: users
+        method: post
+        cors:
+          origins:
+            - "*"
+          headers:
+            - Content-Type
+            - X-Amz-Date
+            - Authorization
+            - X-Api-Key
+            - X-Amz-Security-Token
+            - X-Amz-User-Agent

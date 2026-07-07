@@ -1,0 +1,20 @@
+org: fabiohoalves
+app: foundation
+frameworkVersion: '3'
+service: main
+
+
+provider:
+  name: aws
+
+plugins:
+  - serverless-plugin-typescript
+  - serverless-plugin-include-dependencies
+  - serverless-plugin-common-excludes
+  - serverless-openapi-documentation
+  - serverless-iam-roles-per-function
+  - serverless-dynamodb
+  - serverless-offline
+package:
+  - excludeDevDependencies: true
+  - individually: true

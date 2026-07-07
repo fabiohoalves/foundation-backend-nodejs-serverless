@@ -1,0 +1,79 @@
+Resources:
+  CognitoUserPoolFoundation:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: foundation-${self:provider.stage}
+      Schema:
+        - Name: given_name
+          AttributeDataType: String
+          Required: true
+        - Name: family_name
+          AttributeDataType: String
+          Required: true
+        - Name: email
+          AttributeDataType: String
+          Required: true
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+          RequireUppercase: true
+      UsernameAttributes:
+        - email
+      AutoVerifiedAttributes:
+        - email
+
+  CognitoUserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: foundation-${self:provider.stage}-client
+      UserPoolId:
+        Ref: CognitoUserPoolFoundation
+      ExplicitAuthFlows:
+        - ADMIN_NO_SRP_AUTH
+      GenerateSecret: false
+
+  CognitoIdentityPool:
+    Type: AWS::Cognito::IdentityPool
+    Properties:
+      AllowClassicFlow: true
+      AllowUnauthenticatedIdentities: false
+      IdentityPoolName: foundation-${self:provider.stage}-identity
+      CognitoIdentityProviders:
+        - ClientId: !Ref CognitoUserPoolClient
+          ProviderName: !GetAtt CognitoUserPoolFoundation.ProviderName
+
+  ApiGatewayAuthorizer: 
+    Type: AWS::ApiGateway::Authorizer
+    Properties: 
+      AuthorizerResultTtlInSeconds: 300
+      IdentitySource: method.request.header.Authorization
+      Name: foundation-api-gateway-dev-authorizer
+      RestApiId: 
+        Ref: ApiGatewayRestApi
+      Type: COGNITO_USER_POOLS
+      ProviderARNs:
+      - Fn::GetAtt: [ CognitoUserPoolFoundation, Arn ]
+  
+Outputs:
+  cognitoUserPoolAuthorizerId:
+    Value:
+      Ref: ApiGatewayAuthorizer
+
+  cognitoUserPoolFoundation:
+    Description: Cognito - Resposible for the login
+    Value: 
+      Ref: CognitoUserPoolFoundation
+
+  cognitoUserPoolClient:
+    Description: Cognito - Resposible for the login
+    Value: 
+      Ref: CognitoUserPoolClient
+
+  cognitoIdentityPool:
+    Description: Cognito - Resposible for the login
+    Value: 
+      Ref: CognitoIdentityPool
+

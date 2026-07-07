@@ -1,0 +1,16 @@
+Resources:
+  ApiGatewayRestApi:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+        Name: "foundation-${self:provider.stage}"
+  
+Outputs:
+  apiGatewayRestApiId:
+    Value:
+      Ref: ApiGatewayRestApi
+
+  apiGatewayRestApiRootResourceId:
+    Value:
+      Fn::GetAtt:
+      - ApiGatewayRestApi
+      - RootResourceId

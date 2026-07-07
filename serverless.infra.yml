@@ -1,0 +1,21 @@
+org: fabiohoalves
+app: foundation
+frameworkVersion: '3'
+service: infra
+
+
+provider:
+  name: aws
+  region: ${opt:region, 'us-east-1'}
+  runtime: nodejs18.x
+  stage: ${opt:stage, "local"}
+  timeout: 30
+  memorySize: 512
+  versionFunctions: false
+  
+  environment:
+    STAGE: ${self:provider.stage}
+ 
+resources:
+  - "${file(aws_main_services/resources/api-gateway-resources.yml)}"
+  - "${file(aws_main_services/resources/cognito-resources.yml)}"
